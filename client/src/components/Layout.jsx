@@ -9,7 +9,20 @@ const APP_VERSION = import.meta.env.VITE_APP_VERSION || 'dev';
 const APK_URL = 'https://github.com/Leon1409/myWallet/releases/latest/download/MyWallet.apk';
 
 // Baner aktualizacji: serwer zna swoją wersję (z addon/config.yaml), apka swoją
-// (VITE_APP_VERSION wstrzyknięty przy buildzie APK). Różnica -> zaproś do pobrania.
+// (VITE_APP_VERSION wstrzyknięty przy buildzie APK). Baner tylko gdy serwer ma
+// NOWSZĄ wersję — apka nowsza od serwera (np. świeży APK, stary addon w HA) = cicho.
+// Porównanie po segmentach, żeby 1.0.10 > 1.0.9 (a nie alfabetycznie).
+function isNewerVersion(remote, local) {
+  const r = remote.split('.').map(Number);
+  const l = local.split('.').map(Number);
+  if (r.some(Number.isNaN) || l.some(Number.isNaN)) return remote !== local;
+  for (let i = 0; i < Math.max(r.length, l.length); i++) {
+    const d = (r[i] || 0) - (l[i] || 0);
+    if (d !== 0) return d > 0;
+  }
+  return false;
+}
+
 function UpdateBanner() {
   const [update, setUpdate] = useState(null);
 
@@ -18,7 +31,7 @@ function UpdateBanner() {
     api
       .get('/version')
       .then((r) => {
-        if (r.data?.version && r.data.version !== APP_VERSION) {
+        if (r.data?.version && isNewerVersion(r.data.version, APP_VERSION)) {
           setUpdate(r.data.version);
         }
       })
@@ -45,7 +58,7 @@ function UpdateBanner() {
       <a
         href={APK_URL}
         className="btn btn-sm btn-primary"
-        download
+        rel="noopener noreferrer"
         style={{ textDecoration: 'none' }}
       >
         Pobierz
