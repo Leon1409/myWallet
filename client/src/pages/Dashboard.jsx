@@ -43,7 +43,7 @@ export default function Dashboard() {
     <>
       <div className="page-head">
         <div>
-          <h1>Pulpit</h1>
+          <h1>Pulpittoooooo</h1>
           <div className="page-sub">Przegląd budżetu za miesiąc</div>
         </div>
         <MonthNav ym={ym} onYm={setYm} today />
