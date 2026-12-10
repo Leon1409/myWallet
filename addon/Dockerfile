@@ -23,8 +23,9 @@ RUN apk add --no-cache jq bash
 WORKDIR /app
 COPY --from=build /repo/client/dist /app/client/dist
 COPY --from=build /repo/server /app/server
-# Wersja addonu — źródło prawdy dla GET /api/version (baner aktualizacji APK)
-COPY addon/config.yaml /app/addon-config.yaml
+# Wersja addonu — źródło prawdy dla GET /api/version (baner aktualizacji APK).
+# Ścieżka musi zgadzać się z version.js: ten liczy względem server/src → /app/server/.
+COPY addon/config.yaml /app/server/addon-config.yaml
 COPY addon/run.sh /app/run.sh
 RUN chmod +x /app/run.sh
 WORKDIR /app/server

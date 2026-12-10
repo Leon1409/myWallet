@@ -12,10 +12,11 @@ const APK_URL = 'https://github.com/Leon1409/myWallet/releases/latest/download/M
 // (VITE_APP_VERSION wstrzyknięty przy buildzie APK). Baner tylko gdy serwer ma
 // NOWSZĄ wersję — apka nowsza od serwera (np. świeży APK, stary addon w HA) = cicho.
 // Porównanie po segmentach, żeby 1.0.10 > 1.0.9 (a nie alfabetycznie).
+// Wersja nieparsowalna (np. 'dev' z serwera bez configu) -> też cicho, nie fałszujemy banera.
 function isNewerVersion(remote, local) {
   const r = remote.split('.').map(Number);
   const l = local.split('.').map(Number);
-  if (r.some(Number.isNaN) || l.some(Number.isNaN)) return remote !== local;
+  if (r.some(Number.isNaN) || l.some(Number.isNaN)) return false;
   for (let i = 0; i < Math.max(r.length, l.length); i++) {
     const d = (r[i] || 0) - (l[i] || 0);
     if (d !== 0) return d > 0;
